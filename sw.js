@@ -1,9 +1,9 @@
 // Main yuk: menyimpan aplikasi supaya bisa dibuka tanpa internet.
-const CACHE = 'main-yuk-v6';
-const FILES = ['./', './index.html', './suara.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'main-yuk-v8';
+const FILES = ['./', './index.html', './suara.js', './ucapan.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(err => { if (/^\.\/(index.html)?$/.test(f)) throw err; })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
