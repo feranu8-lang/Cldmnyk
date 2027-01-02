@@ -1,5 +1,5 @@
 // Main yuk: menyimpan aplikasi supaya bisa dibuka tanpa internet.
-const CACHE = 'main-yuk-v8';
+const CACHE = 'main-yuk-v9';
 const FILES = ['./', './index.html', './suara.js', './ucapan.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
