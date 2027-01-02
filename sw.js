@@ -1,9 +1,9 @@
 // Main yuk: menyimpan aplikasi supaya bisa dibuka tanpa internet.
-const CACHE = 'main-yuk-v4';
+const CACHE = 'main-yuk-v5';
 const FILES = ['./', './index.html', './suara.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -19,11 +19,11 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const save = res => {
-    if (res.status === 200) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); }
+    if (res.status === 200) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request.mode === 'navigate' ? './index.html' : e.request, copy))); }
     return res;
   };
   if (e.request.mode === 'navigate') {
-    e.respondWith(fetch(e.request).then(save).catch(() => caches.match('./index.html')));
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(save).catch(() => caches.match('./index.html')));
   } else {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(save)));
   }
